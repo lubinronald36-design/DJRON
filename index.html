@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Ronald DJ – Full Control girl.mp3</title>
+  <style>
+    body {
+      background: #000;
+      color: #0f0;
+      font-family: Arial;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 6px;
+      font-size: 18px;
+      border-radius: 10px;
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+    }
+    button:hover {
+      background: #0f0;
+      color: #000;
+    }
+    .progress {
+      width: 90%;
+      height: 12px;
+      background: #222;
+      border: 1px solid #0f0;
+      margin: 10px 0;
+      position: relative;
+      cursor: pointer;
+    }
+    .marker {
+      width: 10px;
+      height: 12px;
+      background: red;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Ronald DJ – Full Control</h1>
+<p>Track A + Track B with cue, jump, and scrub control.</p>
+
+<!-- Audio -->
+<audio id="girlA" src="girl.mp3"></audio>
+<audio id="girlB" src="girl.mp3"></audio>
+
+<!-- Track A -->
+<h2>Track A</h2>
+<button onclick="playTrack('girlA')">▶ Play A</button>
+<button onclick="pauseTrack('girlA')">⏸ Pause A</button>
+<button onclick="setCue('girlA')">🎯 Set Cue A</button>
+<button onclick="jumpCue('girlA')">⏩ Jump Cue A</button>
+
+<div class="progress" id="barA" onclick="scrub(event, 'girlA', 'barA')">
+  <div class="marker" id="markerA"></div>
+</div>
+
+<!-- Track B -->
+<h2>Track B</h2>
+<button onclick="playTrack('girlB')">▶ Play B</button>
+<button onclick="pauseTrack('girlB')">⏸ Pause B</button>
+<button onclick="setCue('girlB')">🎯 Set Cue B</button>
+<button onclick="jumpCue('girlB')">⏩ Jump Cue B</button>
+
+<div class="progress" id="barB" onclick="scrub(event, 'girlB', 'barB')">
+  <div class="marker" id="markerB"></div>
+</div>
+
+<script>
+let cueA = 0;
+let cueB = 0;
+
+// Play + Pause
+function playTrack(id) {
+  document.getElementById(id).play();
+}
+function pauseTrack(id) {
+  document.getElementById(id).pause();
+}
+
+// Cue control
+function setCue(id) {
+  const audio = document.getElementById(id);
+  if (id === "girlA") cueA = audio.currentTime;
+  if (id === "girlB") cueB = audio.currentTime;
+}
+function jumpCue(id) {
+  const audio = document.getElementById(id);
+  if (id === "girlA") audio.currentTime = cueA;
+  if (id === "girlB") audio.currentTime = cueB;
+  audio.play();
+}
+
+// Scrubbing (click progress bar)
+function scrub(event, audioId, barId) {
+  const bar = document.getElementById(barId);
+  const audio = document.getElementById(audioId);
+
+  const rect = bar.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const pct = x / rect.width;
+  audio.currentTime = pct * audio.duration;
+}
+
+// Marker movement
+setInterval(() => {
+  updateMarker('girlA', 'markerA', 'barA');
+  updateMarker('girlB', 'markerB', 'barB');
+}, 40);
+
+function updateMarker(audioId, markerId, barId) {
+  const audio = document.getElementById(audioId);
+  const marker = document.getElementById(markerId);
+  const bar = document.getElementById(barId);
+
+  if (audio.duration > 0) {
+    const pct = audio.currentTime / audio.duration;
+    marker.style.left = (pct * bar.clientWidth) + "px";
+  }
+}
+</script>
+
+</body>
+</html>
